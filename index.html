@@ -1,946 +1,933 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kellerkind oder Renngott? – WS Racing eSPORTS e.V.</title>
+  <title>Kellerkind oder Renngott? | WS Racing eSPORTS e.V.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Chakra Petch für echten Motorsport-Look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wsDark: '#111317',
+            wsPanel: '#1a1d24',
+            wsBlue: '#1a4789',
+            wsBlueLight: '#2563eb',
+            wsYellow: '#e6c229',
+            wsYellowHover: '#f59e0b',
+            wsGreen: '#84cc16',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            racing: ['"Chakra Petch"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    :root {
-      --bg-dark: #0e1014;
-      --bg-card: #161a22;
-      --bg-card-hover: #1f2530;
-      --ws-blue: #1a4ea0;
-      --ws-blue-light: #2b6cd6;
-      --ws-gold: #e8c32a;
-      --ws-green: #72bf44;
-      --text-main: #f4f6fa;
-      --text-muted: #9aa5b8;
-      --border: #2a3140;
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
+    /* Mobile-First Basis & Carbon-Hintergrund */
     html, body {
-      margin: 0;
-      padding: 0;
       min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(26, 78, 160, 0.25), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(232, 195, 42, 0.14), transparent 45%),
-        linear-gradient(160deg, #0b0d11 0%, #12161e 100%);
-      color: var(--text-main);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
 
+    body {
+      background-color: #111317;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(26, 71, 137, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(230, 194, 41, 0.14) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(255,255,255,0.025) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(255,255,255,0.025) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(255,255,255,0.025) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(255,255,255,0.025) 25%, #111317 25%);
+      background-size: 100% 100%, 100% 100%, 16px 16px, 16px 16px, 16px 16px, 16px 16px;
+      background-position: 0 0, 0 0, 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Schräge Motorsport-Streifen */
+    .racing-stripe {
+      transform: skewX(-18deg);
+    }
+
+    .livery-border {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .livery-accent-top::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #1a4789 0%, #1a4789 38%, #e6c229 38%, #e6c229 82%, #84cc16 82%, #84cc16 100%);
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+    }
+
+    /* Option Card Hover & Touch Feedback */
+    .option-card {
+      min-height: 56px;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (hover: hover) {
+      .option-card:hover {
+        transform: translateX(4px);
+        border-color: #e6c229;
+        background-color: rgba(26, 71, 137, 0.22);
+      }
+    }
+    .option-card:active {
+      transform: scale(0.98);
+      border-color: #e6c229;
+      background-color: rgba(26, 71, 137, 0.3);
+    }
+
+    /* Schneefall Canvas */
     #snow-canvas {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
       pointer-events: none;
-      z-index: 0;
-    }
-
-    .app-shell {
-      position: relative;
       z-index: 1;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 16px 16px 36px;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* Header */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      background: rgba(22, 26, 34, 0.85);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 18px;
+    /* Ladebalken-Animation für Steward-Auswertung */
+    @keyframes telemetryScan {
+      0% { width: 0%; }
+      50% { width: 68%; }
+      85% { width: 92%; }
+      100% { width: 100%; }
+    }
+    .animate-telemetry {
+      animation: telemetryScan 1.1s ease-in-out forwards;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.05;
-    }
-
-    .brand-main {
-      font-weight: 900;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .brand-sub {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--ws-gold);
-      text-transform: uppercase;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      background: #1f2530;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .icon-btn:hover {
-      background: #283040;
-      border-color: var(--ws-gold);
-    }
-
-    .icon-btn.active {
-      border-color: var(--ws-green);
-      color: #d9f5c8;
-    }
-
-    /* Card */
-    .card {
-      background: rgba(22, 26, 34, 0.92);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .screen {
-      display: none;
-      animation: fadeIn 0.28s ease;
-    }
-
-    .screen.active {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+    /* Sanftes Einblenden */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .badge {
-      align-self: flex-start;
-      background: linear-gradient(90deg, var(--ws-blue), #163b7a);
-      border: 1px solid rgba(232, 195, 42, 0.45);
-      color: var(--ws-gold);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 5px 11px;
-      border-radius: 999px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.55rem, 5.2vw, 2.2rem);
-      line-height: 1.15;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-    }
-
-    h1 span {
-      color: var(--ws-gold);
-    }
-
-    .lead {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 1rem;
-      line-height: 1.55;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--ws-gold), #d1ab16);
-      color: #0e1014;
-      border: none;
-      border-radius: 12px;
-      padding: 15px 22px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.02em;
-      box-shadow: 0 8px 24px rgba(232, 195, 42, 0.25);
-      transition: transform 0.12s, filter 0.15s;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.06);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
-      background: #1f2530;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-      width: 100%;
-    }
-
-    .btn-secondary:hover {
-      background: #283040;
-      border-color: var(--ws-blue-light);
-    }
-
-    /* Progress */
-    .progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .progress-bar {
-      height: 8px;
-      background: #0d1016;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--ws-blue-light), var(--ws-gold), var(--ws-green));
-      transition: width 0.3s ease;
-    }
-
-    .question-text {
-      margin: 4px 0 6px;
-      font-size: clamp(1.18rem, 4vw, 1.42rem);
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .option-btn {
-      background: #1c212c;
-      border: 1.5px solid var(--border);
-      border-radius: 13px;
-      padding: 14px 16px;
-      color: var(--text-main);
-      font-size: 0.96rem;
-      line-height: 1.4;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: transform 0.1s, border-color 0.15s, background 0.15s;
-    }
-
-    .option-btn:hover {
-      background: #232a38;
-      border-color: var(--ws-gold);
-    }
-
-    .option-btn:active {
-      transform: scale(0.985);
-    }
-
-    .option-key {
-      flex-shrink: 0;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: rgba(26, 78, 160, 0.35);
-      border: 1px solid rgba(43, 108, 214, 0.6);
-      color: var(--ws-gold);
-      font-weight: 800;
-      font-size: 0.82rem;
-      display: grid;
-      place-items: center;
-      margin-top: 1px;
-    }
-
-    /* Result */
-    .result-hero {
-      background: linear-gradient(145deg, rgba(26, 78, 160, 0.35), rgba(16, 20, 28, 0.9));
-      border: 1.5px solid rgba(232, 195, 42, 0.45);
-      border-radius: 14px;
-      padding: 18px 16px;
-      text-align: center;
-    }
-
-    .result-emoji {
-      font-size: 2.6rem;
-      margin-bottom: 6px;
-    }
-
-    .result-label {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ws-gold);
-    }
-
-    .result-title {
-      margin: 4px 0 8px;
-      font-size: clamp(1.35rem, 4.6vw, 1.8rem);
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .result-desc {
-      margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: #d6deeb;
-    }
-
-    .greeting-card {
-      background: linear-gradient(160deg, #131822 0%, #1a2130 100%);
-      border: 1px solid rgba(232, 195, 42, 0.35);
-      border-left: 4px solid var(--ws-gold);
-      border-radius: 14px;
-      padding: 18px 18px 16px;
-      line-height: 1.62;
-      font-size: 0.96rem;
-      color: #edf1f7;
-    }
-
-    .greeting-card p {
-      margin: 0 0 12px;
-    }
-
-    .greeting-card p:last-child {
-      margin-bottom: 0;
-    }
-
-    .greeting-salutation {
-      font-weight: 800;
-      color: var(--ws-gold);
-      font-size: 1.02rem;
-    }
-
-    .greeting-sign {
-      font-weight: 800;
-      color: #fff;
-      margin-top: 10px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .copy-feedback {
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--ws-green);
-      min-height: 1.2em;
-    }
-
-    .footer-tag {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-
-    @media (min-width: 520px) {
-      .card { padding: 30px 28px; }
-      .action-row { flex-direction: row; }
+    .fade-in-up {
+      animation: fadeInUp 0.32s ease-out forwards;
     }
   </style>
 </head>
-<body>
+<body class="text-slate-100 min-h-[100dvh] flex flex-col justify-between antialiased selection:bg-wsYellow selection:text-wsDark">
+
+  <!-- Animierter Schneefall im Hintergrund -->
   <canvas id="snow-canvas"></canvas>
 
-  <div class="app-shell">
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-main">WS Racing</span>
-        <span class="brand-sub">eSPORTS e.V.</span>
-      </div>
-      <div class="controls">
-        <button id="toggle-music" class="icon-btn" type="button" aria-label="Musik an oder aus">🔇 Musik</button>
-        <button id="toggle-snow" class="icon-btn active" type="button" aria-label="Schnee an oder aus">❄️ Schnee</button>
-      </div>
-    </header>
-
-    <main class="card">
-      <!-- Start Screen -->
-      <section id="screen-start" class="screen active">
-        <span class="badge">🎄 Weihnachts-Special</span>
-        <h1>Kellerkind oder <span>Renngott</span>?<br />Der große Weihnachts-Ausreden-Generator</h1>
-        <p class="lead">
-          6 völlig ernste Rennsituationen rund um Heiligabend, Familie, Glühwein und deine Ideallinie.
-          Finde heraus, welcher SimRacing-Weihnachtstyp du wirklich bist – und hol dir am Ende deinen persönlichen Weihnachtsgruß ab!
-        </p>
-        <button id="btn-start" class="btn-primary" type="button">🏁 Startampel aktivieren</button>
-      </section>
-
-      <!-- Quiz Screen -->
-      <section id="screen-quiz" class="screen">
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="q-counter">Frage 1 von 6</span>
-            <span>#WeAreWSRacing</span>
-          </div>
-          <div class="progress-bar">
-            <div id="progress-fill" class="progress-fill"></div>
-          </div>
-        </div>
-        <h2 id="q-text" class="question-text"></h2>
-        <div id="options-container" class="options"></div>
-      </section>
-
-      <!-- Result Screen -->
-      <section id="screen-result" class="screen">
-        <div class="result-hero">
-          <div id="res-emoji" class="result-emoji"></div>
-          <div class="result-label">Dein SimRacing-Weihnachtstyp</div>
-          <h2 id="res-title" class="result-title"></h2>
-          <p id="res-desc" class="result-desc"></p>
-        </div>
-
-        <div class="greeting-card">
-          <p class="greeting-salutation">Frohe Weihnachten!</p>
-          <p id="res-personal-note"></p>
-          <p>
-            Danke für deinen Einsatz, deine Leidenschaft und jede gemeinsame Runde in dieser Saison.
-            Erhole dich gut über die Feiertage, genieße die Zeit abseits der Strecke und rutsch gut ins neue Jahr –
-            wir sehen uns frisch und vollgas wieder auf dem Asphalt!
-          </p>
-          <p class="greeting-sign">Deine Teamleitung</p>
-        </div>
-
-        <div class="action-row">
-          <button id="btn-copy" class="btn-primary" type="button">📋 Ergebnis für Discord kopieren</button>
-          <button id="btn-restart" class="btn-secondary" type="button">🔄 Nochmal fahren</button>
-        </div>
-        <div id="copy-feedback" class="copy-feedback"></div>
-      </section>
-    </main>
-
-    <footer class="footer-tag">#WeAreWSRacing · WS Racing eSPORTS e.V.</footer>
+  <!-- Toast Benachrichtigung (statt alert()) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90vw] max-w-xs px-5 py-3.5 rounded-xl bg-wsGreen text-wsDark font-bold text-sm shadow-2xl flex items-center justify-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-text">Für Discord kopiert!</span>
   </div>
 
-  <script>
-    const QUESTIONS = [
-      {
-        text: "Es ist Heiligabend, du liegst in der letzten Runde auf P1 – da ruft Oma an und fragt, ob du endlich den Kartoffelsalat holst. Was tust du?",
-        options: [
-          {
-            key: "A",
-            label: "„Oma, ich bin im Stint meines Lebens – der Salat muss warten!“",
-            type: "tryhard",
-            note: "Dass selbst Omas Kartoffelsalat gegen P1 keine Chance hat, beweist deinen unerbittlichen Siegeswillen."
-          },
-          {
-            key: "B",
-            label: "Mit einer Hand fahren, mit der anderen das Telefon klemmen und per Sprachsteuerung antworten.",
-            type: "chaos",
-            note: "Dein Multitasking-Manöver mit Telefon am Ohr verdient mindestens eine Sonderwertung der Rennleitung."
-          },
-          {
-            key: "C",
-            label: "Auto sauber in der Box abstellen, entschuldigen und den Salat persönlich retten.",
-            type: "gentleman",
-            note: "Den Wagen für den Kartoffelsalat abzustellen zeigt echte Familien-Fairness und Nerven wie Drahtseile."
-          },
-          {
-            key: "D",
-            label: "Den Chat aufgeben, weil eh gleich Netcode kommt – und lieber schon den Glühwein aufmachen.",
-            type: "chill",
-            note: "Netcode-Panik einfach mit Glühwein zu beantworten ist die wohl entspannteste Rennstrategie der Saison."
-          }
-        ]
-      },
-      {
-        text: "Der Weihnachtsbaum wurde so aufgestellt, dass ein Zweig direkt in deinen rechten Monitor ragt. Deine Lösung?",
-        options: [
-          {
-            key: "A",
-            label: "FOV neu berechnen, Zweig hochbinden und behaupten, es sei eine neue A-Säule.",
-            type: "tryhard",
-            note: "Aus einem Tannenzweig einfach eine aerodynamische A-Säule zu berechnen, schafft wirklich nur ein echtes SimRacing-Hirn."
-          },
-          {
-            key: "B",
-            label: "Ignorieren und so tun, als wäre der Baum ein dynamischer Wetter-Effekt.",
-            type: "chaos",
-            note: "Tannennadeln als dynamisches Wetter-Feature zu akzeptieren – dafür gibt es Applaus für die Kreativität."
-          },
-          {
-            key: "C",
-            label: "Einigen wir uns auf Frieden: Ich schiebe das Rig drei Zentimeter nach links.",
-            type: "gentleman",
-            note: "Drei Zentimeter Rig-Verschiebung für den Weihnachtsfrieden – ein echtes Musterbeispiel an Diplomatie."
-          },
-          {
-            key: "D",
-            label: "Lichterkette anmachen und das Ganze als ultimatives Night-Race-Feeling verkaufen.",
-            type: "chill",
-            note: "Die Lichterkette als Night-Race-Atmosphäre zu nutzen, bringt definitiv den besten Vibe ins Cockpit."
-          }
-        ]
-      },
-      {
-        text: "Du kommst mit leichtem Glühwein-Vorteil in den Voice-Channel. Welche Ausrede nutzt du für deinen ersten Dreher in Kurve 1?",
-        options: [
-          {
-            key: "A",
-            label: "„Kalte Reifen! Und die Strecke hat heute 2 Grad weniger Grip als gestern!“",
-            type: "tryhard",
-            note: "Selbst mit Glühwein im Blut noch die Streckentemperatur um 2 Grad verantwortlich zu machen, ist großes Kino."
-          },
-          {
-            key: "B",
-            label: "„Das war kein Dreher, ich wollte nur testen, ob die Mauer noch fest steht.“",
-            type: "chaos",
-            note: "Danke auch für deinen unermüdlichen Einsatz als Sicherheitsinspektor der Streckenbegrenzungen."
-          },
-          {
-            key: "C",
-            label: "„Sorry Jungs, mein Fehler – nächster Stint gehört euch, ich nehm erst mal Wasser.“",
-            type: "gentleman",
-            note: "Fehler offen zuzugeben und taktisch auf Wasser umzusteigen – so sehen echte Teamplayer aus."
-          },
-          {
-            key: "D",
-            label: "„Wer bremst, verliert – und mein Lenkrad hat eh Weihnachtsurlaub.“",
-            type: "chill",
-            note: "Deinem Lenkrad offiziell Weihnachtsurlaub zu gönnen, zeugt von gesundem Pragmatismus."
-          }
-        ]
-      },
-      {
-        text: "Dein Wichtelgeschenk aus dem Team ist angekommen. Was wäre dein absoluter Traum?",
-        options: [
-          {
-            key: "A",
-            label: "Ein magisches Setup, das ohne Übung sofort 2 Sekunden pro Runde bringt.",
-            type: "tryhard",
-            note: "Dein Wunsch nach dem magischen 2-Sekunden-Setup ohne Training steht ganz oben auf der Liste – mal schauen, was der Weihnachtsmann sagt."
-          },
-          {
-            key: "B",
-            label: "Ein unkaputtbarer Frontflügel inklusive lebenslanger Divebomb-Immunität.",
-            type: "chaos",
-            note: "Ein unkaputtbarer Frontflügel würde deinen Mechanikern im neuen Jahr jedenfalls einige Überstunden ersparen."
-          },
-          {
-            key: "C",
-            label: "Ein entspannter Teamabend ohne Crashes, ohne Proteste und mit guten Gesprächen.",
-            type: "gentleman",
-            note: "Dass du dir einen entspannten Teamabend wünschst, zeigt, warum es im Channel mit dir einfach Spaß macht."
-          },
-          {
-            key: "D",
-            label: "Ein großer Vorrat an Snacks und ein Knopf, der alle blauen Flaggen ausschaltet.",
-            type: "chill",
-            note: "Snacks und ein Blaufahnen-Ausschaltknopf – ehrlich gesagt eine Kombination, die schwer zu toppen ist."
-          }
-        ]
-      },
-      {
-        text: "Letzte Runde, direkt vor dir prügeln sich zwei Autos um den Sieg. Wie gehst du vorbei?",
-        options: [
-          {
-            key: "A",
-            label: "Messerscharfer Exit, perfekter Windschatten und sauber auf der Linie vorbei.",
-            type: "tryhard",
-            note: "Dein Instinkt für den perfekten Windschatten sorgt dafür, dass man dich auch 2027 auf dem Zettel haben muss."
-          },
-          {
-            key: "B",
-            label: "Vollgas durch die Mitte – Augen zu und hoffen, dass der Schutzengel mitfährt.",
-            type: "chaos",
-            note: "Vollgas durch die Mitte mit Gottvertrauen – für deinen Schutzengel legen wir im neuen Jahr eine extra Schicht ein."
-          },
-          {
-            key: "C",
-            label: "Etwas früher lupfen, dem Chaos zusehen und sicher beide Punkte einsammeln.",
-            type: "gentleman",
-            note: "Mit Übersicht und Geduld ins Ziel zu fahren, ist im Langstrecken-Racing einfach Gold wert."
-          },
-          {
-            key: "D",
-            label: "Laut lachen, im Replay sichern und erst mal einen Screenshot für Discord machen.",
-            type: "chill",
-            note: "Und dass du direkt an das Replay für den Discord denkst, macht dich endgültig zur Unterhaltungsabteilung."
-          }
-        ]
-      },
-      {
-        text: "Was ist dein ehrlicher Vorsatz für die nächste SimRacing-Saison?",
-        options: [
-          {
-            key: "A",
-            label: "Noch konstanter fahren, noch mehr trainieren und endlich die letzte Zehntel knacken.",
-            type: "tryhard",
-            note: "Mit diesem Ehrgeiz fällt die letzte Zehntel in der kommenden Saison garantiert."
-          },
-          {
-            key: "B",
-            label: "Weniger Incident-Points sammeln (oder zumindest spektakulärer abfliegen).",
-            type: "chaos",
-            note: "Und bei deinem Vorsatz zu den Incident-Points drücken wir dir einfach ganz fest die Daumen!"
-          },
-          {
-            key: "C",
-            label: "Genauso viel Teamgeist behalten und noch mehr coole Rennen gemeinsam bestreiten.",
-            type: "gentleman",
-            note: "Dein Teamgeist ist genau das, was unsere Gemeinschaft ausmacht."
-          },
-          {
-            key: "D",
-            label: "Weniger über Rundenzeiten nachdenken und einfach jede Session genießen.",
-            type: "chill",
-            note: "Denn am Ende zählt genau das: den Spaß am Fahren nicht zu verlieren."
-          }
-        ]
-      }
-    ];
+  <!-- HEADER: WS Racing eSPORTS e.V. Branding & Controls -->
+  <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <!-- Typografisches Team-Logo -->
+    <div class="flex items-center gap-2 select-none">
+      <div class="flex flex-col leading-none">
+        <div class="flex items-baseline gap-1.5">
+          <span class="font-racing font-bold italic text-xl sm:text-2xl tracking-wider text-white drop-shadow">WS Racing</span>
+          <span class="font-racing font-bold text-xs sm:text-sm text-wsYellow tracking-widest">e.V.</span>
+        </div>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="font-racing font-bold text-[10px] sm:text-xs tracking-[0.26em] text-slate-300 uppercase">eSPORTS</span>
+          <span class="inline-block w-6 sm:w-8 h-1 bg-wsBlue racing-stripe"></span>
+          <span class="inline-block w-3 sm:w-4 h-1 bg-wsYellow racing-stripe"></span>
+          <span class="inline-block w-1.5 sm:w-2 h-1 bg-wsGreen racing-stripe"></span>
+        </div>
+      </div>
+    </div>
 
-    const RESULTS = {
-      tryhard: {
-        emoji: "🏆",
-        title: "Der Telemetrie-Weihnachtsmann",
-        desc: "Selbst zwischen Gänsebraten und Bescherung optimierst du noch den Bremspunkt. Dein Ehrgeiz hält das Team auf Trab!"
-      },
-      chaos: {
-        emoji: "💥",
-        title: "Der Glühwein-Vollgas-Pilot",
-        desc: "Bremspunkte sind für dich eher grobe Empfehlungen. Wo du fährst, gibt es Action, Lacher und legendäre Replays!"
-      },
-      gentleman: {
-        emoji: "🤝",
-        title: "Der Fairness-Profi unter dem Baum",
-        desc: "Ruhe, Übersicht und echter Teamgeist – auf dich kann man sich im Stint genauso verlassen wie im Discord."
-      },
-      chill: {
-        emoji: "🎄",
-        title: "Der Entspannte Nordschleifen-Genießer",
-        desc: "Kein Stress, kein Netcode-Drama: Du fährst für die gute Laune, starke Fights und den besten Vibe im Team."
-      }
+    <!-- Rechts: Musik-Schalter & Schnee-Schalter -->
+    <div class="flex items-center gap-2">
+      <button id="audio-toggle" type="button" title="Musik & Sound ein/ausschalten" class="min-h-[42px] px-3 py-1.5 rounded-xl bg-wsPanel/90 hover:bg-wsBlue/40 active:scale-95 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+        <span id="audio-icon" class="text-sm">🔊</span>
+        <span id="audio-label" class="hidden sm:inline">Sound: An</span>
+      </button>
+
+      <button id="snow-toggle" type="button" title="Schnee ein/ausschalten" class="min-h-[42px] px-3 py-1.5 rounded-xl bg-wsPanel/90 hover:bg-wsBlue/40 active:scale-95 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+        <span id="snow-icon" class="text-sm">❄️</span>
+        <span id="snow-label" class="hidden sm:inline">Schnee: An</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8 flex items-center justify-center">
+    <div class="w-full bg-wsPanel/95 backdrop-blur-md rounded-2xl livery-border livery-accent-top overflow-hidden p-5 sm:p-8 md:p-10">
+
+      <!-- ===================================== -->
+      <!-- SCREEN 1: START SCREEN                -->
+      <!-- ===================================== -->
+      <section id="screen-start" class="fade-in-up text-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wsBlue/25 border border-wsBlueLight/50 text-xs font-semibold text-blue-200 mb-4">
+          <span>🎄</span>
+          <span>Weihnachts-Special</span>
+          <span class="text-wsYellow">•</span>
+          <span class="font-racing tracking-wide">#WeAreWSRacing</span>
+        </div>
+
+        <!-- Haupttitel -->
+        <h1 class="font-racing font-bold italic text-3xl sm:text-5xl text-white tracking-tight leading-tight mb-2">
+          Kellerkind oder <span class="text-wsYellow">Renngott?</span>
+        </h1>
+        <p class="text-base sm:text-lg font-medium text-blue-200/90 mb-5">
+          Der große Weihnachts-Ausreden-Generator
+        </p>
+
+        <!-- Intro-Text -->
+        <div class="max-w-xl mx-auto bg-wsDark/75 border border-white/10 rounded-xl p-4 sm:p-5 text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
+          Es ist Heiligabend: Draußen schneit es, drinnen glühen die Bremsen. 
+          Beantworte <strong class="text-white">6 knallharte SimRacing-Weihnachtsfragen</strong> und finde heraus, 
+          welcher Fahrertyp wirklich in dir steckt – inklusive witziger Steward-Bewertung 
+          &amp; deinem persönlichen <strong class="text-wsYellow">Weihnachtsgruß</strong>!
+        </div>
+
+        <!-- Optionaler Fahrername / Discord-Tag -->
+        <div class="max-w-sm mx-auto mb-6 text-left">
+          <label for="driver-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Dein Fahrername / Discord-Tag <span class="text-slate-500 font-normal">(optional)</span>
+          </label>
+          <input
+            id="driver-name"
+            type="text"
+            maxlength="30"
+            placeholder="z.B. Speed_Santa"
+            class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-wsDark border border-white/15 focus:border-wsYellow focus:ring-2 focus:ring-wsYellow/30 outline-none text-white placeholder:text-slate-500 transition text-base"
+          />
+        </div>
+
+        <!-- Start Button -->
+        <button
+          id="btn-start"
+          type="button"
+          class="w-full sm:w-auto min-h-[56px] inline-flex items-center justify-center gap-3 px-10 py-4 rounded-xl bg-wsYellow hover:bg-wsYellowHover active:scale-[0.98] text-wsDark font-racing font-bold italic text-lg sm:text-xl tracking-wider shadow-[0_0_25px_rgba(230,194,41,0.35)] hover:shadow-[0_0_35px_rgba(245,158,11,0.5)] transition cursor-pointer"
+        >
+          <span>SPIEL STARTEN</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </button>
+
+        <!-- Kleine Startampel-Optik -->
+        <div class="mt-6 flex items-center justify-center gap-2 opacity-85">
+          <span class="w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.8)]"></span>
+          <span class="w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.8)]"></span>
+          <span class="w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.8)]"></span>
+          <span class="w-3 h-3 rounded-full bg-wsGreen shadow-[0_0_8px_rgba(132,204,22,0.8)]"></span>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500">🎵 Tipp: Sound startet automatisch beim Klicken auf „Spiel starten“</p>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- SCREEN 2: QUIZ SCREEN                 -->
+      <!-- ===================================== -->
+      <section id="screen-quiz" class="hidden">
+        <!-- Fortschrittsbalken -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs font-racing font-bold tracking-wider uppercase mb-2">
+            <span class="text-wsYellow flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-wsGreen animate-pulse"></span>
+              <span id="lap-counter">Frage 1 von 6</span>
+            </span>
+            <span class="text-slate-400">Weihnachts-Special</span>
+          </div>
+          <div class="w-full h-2.5 bg-wsDark rounded-full overflow-hidden border border-white/10 p-0.5">
+            <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-wsBlue via-wsYellow to-wsGreen transition-all duration-300" style="width: 16.66%;"></div>
+          </div>
+        </div>
+
+        <!-- Frage & Optionen -->
+        <div id="question-container" class="fade-in-up">
+          <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white leading-snug mb-5">
+            Frage lädt...
+          </h2>
+
+          <div id="options-container" class="grid grid-cols-1 gap-3">
+            <!-- Dynamisch per JS befüllt -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- SCREEN 3: TELEMETRY LOADING           -->
+      <!-- ===================================== -->
+      <section id="screen-loading" class="hidden py-10 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-wsBlue/20 border border-wsBlueLight/40 text-3xl mb-5 animate-bounce">
+          🏁
+        </div>
+        <h2 class="font-racing font-bold italic text-2xl text-white mb-2 tracking-wide">
+          Stewards werten deine Daten aus...
+        </h2>
+        <p class="text-sm text-slate-400 mb-6">
+          Prüfe Incident-Points, Glühwein-Pegel und Ausreden-Plausibilität
+        </p>
+        <div class="max-w-sm mx-auto h-3 bg-wsDark rounded-full overflow-hidden border border-white/10">
+          <div class="h-full bg-gradient-to-r from-wsBlue via-wsYellow to-wsGreen animate-telemetry"></div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- SCREEN 4: RESULT & CHRISTMAS CARD     -->
+      <!-- ===================================== -->
+      <section id="screen-result" class="hidden fade-in-up">
+        <!-- Kopfbereich: Steward-Bewertung -->
+        <div class="text-center mb-5">
+          <div class="inline-block px-3 py-1 rounded-full bg-wsDark border border-wsYellow/40 text-[11px] font-racing font-bold uppercase tracking-widest text-wsYellow mb-3">
+            Offizielle Steward-Bewertung
+          </div>
+          <div id="result-badge" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-wsBlue to-wsDark border-2 border-wsYellow flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(230,194,41,0.25)] mb-4">
+            🏆
+          </div>
+          <h2 id="result-title" class="font-racing font-bold italic text-2xl sm:text-4xl text-white tracking-tight mb-2">
+            Der Nordschleifen-Weihnachtsmann
+          </h2>
+          <p id="result-desc" class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+            Beschreibung...
+          </p>
+        </div>
+
+        <!-- Lustige Stats-Boxen -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+          <div class="bg-wsDark/80 border border-white/10 rounded-xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Incidents</div>
+            <div id="stat-incidents" class="font-racing font-bold text-lg sm:text-2xl text-wsYellow">0x</div>
+          </div>
+          <div class="bg-wsDark/80 border border-white/10 rounded-xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Xmas-Vibe</div>
+            <div id="stat-xmas" class="font-racing font-bold text-lg sm:text-2xl text-wsGreen">100%</div>
+          </div>
+          <div class="bg-wsDark/80 border border-white/10 rounded-xl p-2.5 sm:p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Ausrede</div>
+            <div id="stat-excuse" class="font-racing font-bold text-base sm:text-2xl text-blue-400">PRO</div>
+          </div>
+        </div>
+
+        <!-- OFFIZIELLE WEIHNACHTSKARTE -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13294f] via-wsDark to-[#1b2217] border-2 border-wsYellow/60 p-5 sm:p-7 mb-6 shadow-xl">
+          <div class="absolute top-3 right-4 text-2xl opacity-30 select-none">🎄</div>
+
+          <div class="relative z-10 space-y-4">
+            <p id="greeting-salutation" class="text-base sm:text-lg font-bold text-white">
+              Hey Racer,
+            </p>
+            <p id="personal-note-text" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              <!-- Dynamisch basierend auf den gewählten Antworten befüllt -->
+            </p>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              Frohe Weihnachten &amp; einen guten Rutsch ins neue Jahr! Vielen Dank für die starke gemeinsame Saison, jede gemeinsame Runde, jede kreative Ausrede und jede Menge Spaß im Discord. Erhole dich gut über die Feiertage – wir sehen uns frisch und vollgas wieder auf der Strecke!
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+              <span class="font-racing font-bold italic text-sm text-wsGreen tracking-wide">#WeAreWSRacing</span>
+              <span class="text-xs sm:text-sm font-semibold text-white">Deine Teamleitung 🏁🎅</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            id="btn-copy"
+            type="button"
+            class="flex-1 min-h-[52px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-wsYellow hover:bg-wsYellowHover active:scale-[0.98] text-wsDark font-racing font-bold text-base tracking-wide shadow-lg transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            <span>Ergebnis für Discord kopieren</span>
+          </button>
+
+          <button
+            id="btn-restart"
+            type="button"
+            class="min-h-[52px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-wsDark hover:bg-wsBlue/30 active:scale-[0.98] border border-white/15 text-white font-racing font-bold text-base tracking-wide transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Nochmal spielen</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 w-full max-w-4xl mx-auto px-4 pb-5 pt-2 text-center text-xs text-slate-500">
+    <span class="font-racing tracking-wider text-slate-400">WS Racing eSPORTS e.V.</span> • <span class="text-wsYellow/80">#WeAreWSRacing</span>
+  </footer>
+
+  <!-- JAVASCRIPT: AUDIO ENGINE + QUIZ LOGIC + SCHNEE -->
+  <script>
+    // =====================================================
+    // 1. WEB AUDIO API (Weihnachtsmusik & Soundeffekte)
+    // =====================================================
+    let audioCtx = null;
+    let isAudioEnabled = true;
+    let musicInterval = null;
+    let noteIndex = 0;
+
+    // Frequenzen (Hz) für "Jingle Bells" Melodie
+    const NOTES = {
+      E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, REST: 0
     };
 
-    let currentIndex = 0;
-    let scores = { tryhard: 0, chaos: 0, gentleman: 0, chill: 0 };
-    let selectedNotes = [];
-    let currentResult = null;
-    let musicOn = false;
-    let snowOn = true;
-    let audioCtx = null;
-    let musicTimer = null;
+    const JINGLE_BELLS = [
+      { n: NOTES.E5, d: 1 }, { n: NOTES.E5, d: 1 }, { n: NOTES.E5, d: 2 },
+      { n: NOTES.E5, d: 1 }, { n: NOTES.E5, d: 1 }, { n: NOTES.E5, d: 2 },
+      { n: NOTES.E5, d: 1 }, { n: NOTES.G4, d: 1 }, { n: NOTES.C5, d: 1.5 }, { n: NOTES.D5, d: 0.5 }, { n: NOTES.E5, d: 3 }, { n: NOTES.REST, d: 1 },
+      { n: NOTES.F4, d: 1 }, { n: NOTES.F4, d: 1 }, { n: NOTES.F4, d: 1.5 }, { n: NOTES.F4, d: 0.5 },
+      { n: NOTES.F4, d: 1 }, { n: NOTES.E4, d: 1 }, { n: NOTES.E4, d: 1 }, { n: NOTES.E4, d: 0.5 }, { n: NOTES.E4, d: 0.5 },
+      { n: NOTES.E4, d: 1 }, { n: NOTES.D5, d: 1 }, { n: NOTES.D5, d: 1 }, { n: NOTES.E4, d: 1 }, { n: NOTES.D5, d: 2 }, { n: NOTES.G4, d: 2 }
+    ];
 
-    const screenStart = document.getElementById("screen-start");
-    const screenQuiz = document.getElementById("screen-quiz");
-    const screenResult = document.getElementById("screen-result");
-    const qCounter = document.getElementById("q-counter");
-    const qText = document.getElementById("q-text");
-    const progressFill = document.getElementById("progress-fill");
-    const optionsContainer = document.getElementById("options-container");
-    const toggleMusicBtn = document.getElementById("toggle-music");
-    const toggleSnowBtn = document.getElementById("toggle-snow");
-    const copyFeedback = document.getElementById("copy-feedback");
-
-    function ensureAudio() {
+    function initAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
       }
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
       }
     }
 
-    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
-      if (!audioCtx) return;
+    function playTone(freq, duration, type = "triangle", volume = 0.08, delay = 0) {
+      if (!isAudioEnabled || !audioCtx || freq <= 0) return;
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
+
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
 
-    function playStartSound() {
-      ensureAudio();
-      playTone(440, 0.14, "square", 0.04, 0);
-      playTone(440, 0.14, "square", 0.04, 0.18);
-      playTone(880, 0.28, "triangle", 0.07, 0.36);
+    // Startampel-Sound (3 tiefe Beeps + 1 hoher Go-Beep)
+    function playStartLightsSFX() {
+      if (!isAudioEnabled || !audioCtx) return;
+      playTone(440, 0.14, "square", 0.05, 0);
+      playTone(880, 0.25, "triangle", 0.08, 0.16);
     }
 
-    function playClickSound() {
-      ensureAudio();
-      playTone(587.33, 0.09, "triangle", 0.06, 0);
-      playTone(880, 0.14, "sine", 0.05, 0.06);
+    // Verspielter Antwort-Sound (Boxenfunk / Schlittenglöckchen)
+    function playAnswerSFX() {
+      if (!isAudioEnabled || !audioCtx) return;
+      playTone(660, 0.08, "sine", 0.09, 0);
+      playTone(990, 0.14, "triangle", 0.08, 0.06);
     }
 
-    function playFinishFanfare() {
-      ensureAudio();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, i) => playTone(n, 0.24, "triangle", 0.065, i * 0.11));
+    // Sieger-Fanfare am Ziel
+    function playVictorySFX() {
+      if (!isAudioEnabled || !audioCtx) return;
+      playTone(523.25, 0.14, "triangle", 0.09, 0);
+      playTone(659.25, 0.14, "triangle", 0.09, 0.12);
+      playTone(783.99, 0.14, "triangle", 0.09, 0.24);
+      playTone(1046.50, 0.45, "triangle", 0.1, 0.36);
     }
 
-    const JINGLE_NOTES = [
-      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-      [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
-      [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
-      [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.15], [659.25, 0.15],
-      [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.45], [783.99, 0.5]
+    // Fröhliche Jingle-Bells Hintergrundmelodie
+    let bgmTimer = null;
+    function scheduleNextNote() {
+      if (!isAudioEnabled || !audioCtx) return;
+      const step = JINGLE_BELLS[noteIndex];
+      const tempoMs = 260;
+      const durationSec = (step.d * tempoMs) / 1000;
+
+      if (step.n > 0) {
+        playTone(step.n, durationSec * 0.85, "triangle", 0.032, 0);
+      }
+
+      noteIndex = (noteIndex + 1) % JINGLE_BELLS.length;
+      bgmTimer = setTimeout(scheduleNextNote, step.d * tempoMs);
+    }
+
+    function startMusic() {
+      stopMusic();
+      if (!isAudioEnabled || !audioCtx) return;
+      noteIndex = 0;
+      scheduleNextNote();
+    }
+
+    function stopMusic() {
+      if (bgmTimer) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    // Audio Toggle Button
+    const audioToggle = document.getElementById("audio-toggle");
+    const audioIcon = document.getElementById("audio-icon");
+    const audioLabel = document.getElementById("audio-label");
+
+    audioToggle.addEventListener("click", () => {
+      initAudio();
+      isAudioEnabled = !isAudioEnabled;
+      if (isAudioEnabled) {
+        audioIcon.textContent = "🔊";
+        audioLabel.textContent = "Sound: An";
+        startMusic();
+        playAnswerSFX();
+      } else {
+        audioIcon.textContent = "🔇";
+        audioLabel.textContent = "Sound: Aus";
+        stopMusic();
+      }
+    });
+
+    // =====================================================
+    // 2. QUIZ FRAGEN & ARCHETYPEN
+    // =====================================================
+    const QUESTIONS = [
+      {
+        text: "Es ist Heiligabend, du liegst auf P1, aber Oma ruft an und fragt, ob du endlich den Kartoffelsalat holst. Was tust du?",
+        options: [
+          { text: "„Box, Box, Oma – ich bring den Salat nach dem Stint. P1 geht vor!“", type: "kellerkind" },
+          { text: "Mit 220 km/h eine Hand am Lenkrad, mit der anderen Google Maps checken.", type: "gluehwein" },
+          { text: "„Ich hatte gerade einen krassen Netcode-Lag beim Losfahren!“", type: "ausrede" },
+          { text: "Sofort in die Box fahren, PC aus, lächelnd den Kartoffelsalat retten.", type: "santa" }
+        ]
+      },
+      {
+        text: "Der Weihnachtsbaum steht exakt im Sichtfeld deines rechten Monitors...",
+        options: [
+          { text: "Eine kleine Schneise freisägen – Apex muss sichtbar bleiben!", type: "kellerkind" },
+          { text: "Egal, ich fahr eh nur nach Gehör, Gefühl und ein bisschen Glühwein.", type: "gluehwein" },
+          { text: "Perfekt! Wenn ich die Mauer treffe, war eindeutig eine Tannen-Nadel schuld.", type: "ausrede" },
+          { text: "Kurz umräumen und Lichterkette als optimale Startampel nutzen.", type: "santa" }
+        ]
+      },
+      {
+        text: "Deine Schwiegereltern wollen endlich wissen, was du da eigentlich „stundenlang im Keller“ machst.",
+        options: [
+          { text: "„Ich trainiere meine Reflexe im Grenzbereich – das ist Hochleistungssport!“", type: "kellerkind" },
+          { text: "„Weihnachtliche Stint-Kultur mit den Jungs und heißem Punsch!“", type: "gluehwein" },
+          { text: "„Ich teste die neue Firmware meines Lenkrads... seit 2022.“", type: "ausrede" },
+          { text: "Ich lad sie auf eine Proberunde ein – 10 Minuten später lachen alle.", type: "santa" }
+        ]
+      },
+      {
+        text: "Du hast an den Feiertagen 2 Stunden freie Zeit. Was hat absolute Priorität?",
+        options: [
+          { text: "Hotlap-Session für die letzten 0,05 Sekunden auf meiner Lieblingsstrecke.", type: "kellerkind" },
+          { text: "Spontanes Discord-Fun-Rennen mit möglichst wenig Ernst und viel Gelächter.", type: "gluehwein" },
+          { text: "Erstmal 90 Minuten Setup basteln, dann doch nicht fahren.", type: "ausrede" },
+          { text: "Ein faires, entspanntes Langstrecken-Training mit dem Team.", type: "santa" }
+        ]
+      },
+      {
+        text: "Im letzten Rennen des Jahres drehst du dich in der letzten Kurve ins Kiesbett. Deine offizielle Weihnachts-Ausrede?",
+        options: [
+          { text: "„Mein Rig hat sich um exakt 2 Millimeter verschoben!“", type: "kellerkind" },
+          { text: "„Der Glühwein hat kurz die Bremspunkte verschoben. Frohe Weihnachten!“", type: "gluehwein" },
+          { text: "„100% Netcode! Und der Mond stand ungünstig zum Asphalt!“", type: "ausrede" },
+          { text: "„Sorry Team, geht komplett auf mich! Nächste Runde Plätzchen gehen auf mich.“", type: "santa" }
+        ]
+      },
+      {
+        text: "Was wünschst du dir eigentlich wirklich unterm Weihnachtsbaum?",
+        options: [
+          { text: "Direct-Drive Base mit maximaler Kraft – falls die Unterarme noch nicht brennen.", type: "kellerkind" },
+          { text: "Einen Helm mit integriertem Glühwein-Trinkschlauch.", type: "gluehwein" },
+          { text: "Einen professionellen Ausreden-Generator für schlechte Qualifyings.", type: "ausrede" },
+          { text: "Noch mehr so starke, faire und lustige Rennen mit unserem Team!", type: "santa" }
+        ]
+      }
     ];
 
-    let jingleStep = 0;
+    const RESULTS = {
+      santa: {
+        title: "Der Nordschleifen-Weihnachtsmann",
+        badge: "🎅",
+        incidents: "0x",
+        xmas: "100%",
+        excuse: "FAIR",
+        desc: "Du bringst nicht nur die Geschenke sicher ins Ziel, sondern auch jedes Auto unbeschadet über die Ziellinie! Fair, entspannt und immer für gute Stimmung im Discord zu haben – du bist ein echtes Vorbild auf und neben der Strecke."
+      },
+      gluehwein: {
+        title: "Der Glühwein-Strategist",
+        badge: "🍷",
+        incidents: "17x",
+        xmas: "99%",
+        excuse: "LEGENDE",
+        desc: "Bremsen wird überbewertet – erst recht mit weihnachtlicher Restwärme! Deine Strategien sind mutig, deine Bremspunkte flexibel und genau deshalb macht jedes Rennen mit dir im Discord doppelt so viel Spaß."
+      },
+      kellerkind: {
+        title: "Der Vollzeit-Kellerkind-Profi",
+        badge: "🔥",
+        incidents: "1x",
+        xmas: "12%",
+        excuse: "TRYHARD",
+        desc: "Für dich ist Heiligabend einfach nur ein besonders ruhiges Zeitfenster für freies Training. Deine Rundenzeiten sind eiskalt und dein Ehrgeiz unaufhaltsam – danke für deinen Vollgas-Einsatz in dieser Saison!"
+      },
+      ausrede: {
+        title: "Der Ausreden-Weltmeister",
+        badge: "🏆",
+        incidents: "8x",
+        xmas: "68%",
+        excuse: "NETCODE",
+        desc: "Es war der Netcode. Oder die Reifen. Oder der Weihnachtsbaum im rechten Augenwinkel. Egal was passiert – du hast in 0,2 Sekunden die kreativste Erklärung im Boxenfunk parat. Weltklasse-Unterhaltung!"
+      }
+    };
 
-    function startMusicLoop() {
-      stopMusicLoop();
-      ensureAudio();
-      const stepNext = () => {
-        if (!musicOn) return;
-        const [freq, dur] = JINGLE_NOTES[jingleStep];
-        playTone(freq, dur * 0.85, "sine", 0.035, 0);
-        jingleStep = (jingleStep + 1) % JINGLE_NOTES.length;
-        musicTimer = setTimeout(stepNext, dur * 820);
+    // App State
+    let currentQuestion = 0;
+    let driverName = "";
+    let scores = { santa: 0, gluehwein: 0, kellerkind: 0, ausrede: 0 };
+    let chosenAnswers = []; // Speichert den gewählten Typ je Frage (Index 0..5)
+    let finalResultKey = "santa";
+
+    // Individuelle Bausteine für die persönliche Note basierend auf den gegebenen Antworten
+    const PERSONAL_NOTES = {
+      0: {
+        kellerkind: "Omas Kartoffelsalat hast du kurzerhand auf nach dem Stint verschoben – echte P1-Prioritäten!",
+        gluehwein: "Mit einer Hand am Lenkrad und der anderen auf Google Maps den Kartoffelsalat zu koordinieren, verdient definitiv einen Sonderpreis.",
+        ausrede: "Einen Netcode-Lag beim Wegfahren als Ausrede für Oma zu bringen, ist schon Champions-League-Niveau.",
+        santa: "Dass du für Omas Kartoffelsalat sofort in die Box gefahren bist, beweist echtes Herz auf und neben der Strecke."
+      },
+      1: {
+        kellerkind: "Dass du für den freien Apex sogar eine Schneise in den Weihnachtsbaum sägen würdest, hat die Teamleitung direkt notiert.",
+        gluehwein: "Nach Gehör, Gefühl und etwas Glühwein trotz Baum im Sichtfeld zu fahren, zeigt unerschütterliches Selbstvertrauen.",
+        ausrede: "Eine Tannen-Nadel als Begründung für einen Mauerkontakt zu speichern, ist eine der kreativsten Ausreden dieser Saison.",
+        santa: "Die Lichterkette als Startampel umzufunktionieren, bringt genau die richtige Mischung aus Racing und Festtagsstimmung."
+      },
+      2: {
+        kellerkind: "Den Schwiegereltern das Keller-Training als knallharten Hochleistungssport zu verkaufen, ist absolut legendär.",
+        gluehwein: "„Weihnachtliche Stint-Kultur mit heißem Punsch“ klingt nach einem Konzept, das wir im Discord übernehmen sollten.",
+        ausrede: "Die seit 2022 laufende Firmware-Prüfung als Erklärung im Keller zu nutzen, hat selbst die Stewards kurz sprachlos gemacht.",
+        santa: "Die Schwiegereltern direkt selbst ins Rig zu setzen, ist die beste Werbung für unseren Sport."
+      },
+      3: {
+        kellerkind: "Selbst an den Feiertagen auf Jagd nach den letzten 0,05 Sekunden zu gehen, zeigt deinen echten Racer-Spirit.",
+        gluehwein: "Dein Fokus auf ein spontanes Discord-Fun-Rennen mit viel Gelächter sorgt bei uns immer für beste Stimmung.",
+        ausrede: "90 Minuten am Setup zu schrauben und dann gar nicht mehr zu fahren – ein echter Klassiker, den wir alle nur zu gut kennen.",
+        santa: "Ein faires, entspanntes Langstrecken-Training mit dem Team an den Feiertagen ist einfach unbezahlbar."
+      },
+      4: {
+        kellerkind: "Ein um 2 Millimeter verschobenes Rig im Kiesbett zu bemerken, zeugt von beeindruckender Präzision.",
+        gluehwein: "Wenn der Glühwein die Bremspunkte verschiebt, nehmen wir das an Heiligabend ausnahmsweise mal ohne Zeitstrafe hin.",
+        ausrede: "100% Netcode plus ungünstige Mondphase – gegen diese doppelte Verteidigung kommt keine Rennleitung an.",
+        santa: "Den Dreher auf die eigene Kappe zu nehmen und direkt Plätzchen anzubieten, ist absolute Spitzenklasse."
+      },
+      5: {
+        kellerkind: "Unterm Baum wünschen wir dir auf jeden Fall stabile Unterarme für die neue Direct-Drive-Kraft!",
+        gluehwein: "Ein Helm mit integriertem Glühwein-Trinkschlauch steht ab sofort offiziell auf der Ideenliste.",
+        ausrede: "Einen noch besseren Ausreden-Generator für schlechte Qualifyings hast du dir eigentlich schon selbst verdient.",
+        santa: "Und dein Wunsch nach noch mehr fairen, lustigen Rennen mit unserem Team geht in der neuen Saison garantiert in Erfüllung!"
+      }
+    };
+
+    function buildPersonalNote() {
+      // Wählt 3 markante Antworten (Frage 1/Oma, Frage 2/Baum oder Frage 5/Ausrede, sowie Frage 6/Wunsch)
+      const qIndices = [0, 1, 5];
+      const parts = qIndices
+        .map(idx => {
+          const pickedType = chosenAnswers[idx];
+          return (PERSONAL_NOTES[idx] && PERSONAL_NOTES[idx][pickedType]) || "";
+        })
+        .filter(Boolean);
+
+      return parts.join(" ");
+    }
+
+    function buildShortSummary() {
+      const omaMap = {
+        kellerkind: "Kartoffelsalat verschoben",
+        gluehwein: "Einhand-Navi-Action",
+        ausrede: "Netcode-Lag bei Oma",
+        santa: "Omas Salat gerettet"
       };
-      stepNext();
+      const excuseMap = {
+        kellerkind: "Rig 2mm verschoben",
+        gluehwein: "Glühwein-Bremspunkt",
+        ausrede: "Netcode & Mondphase",
+        santa: "Plätzchen-Entschuldigung"
+      };
+      const s1 = omaMap[chosenAnswers[0]] || "P1-Fokus";
+      const s2 = excuseMap[chosenAnswers[4]] || "Kreative Ausrede";
+      return `${s1} • ${s2}`;
     }
 
-    function stopMusicLoop() {
-      if (musicTimer) {
-        clearTimeout(musicTimer);
-        musicTimer = null;
-      }
-    }
+    // DOM Elemente
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenLoading = document.getElementById("screen-loading");
+    const screenResult = document.getElementById("screen-result");
 
-    toggleMusicBtn.addEventListener("click", () => {
-      musicOn = !musicOn;
-      toggleMusicBtn.textContent = musicOn ? "🔊 Musik" : "🔇 Musik";
-      toggleMusicBtn.classList.toggle("active", musicOn);
-      if (musicOn) {
-        startMusicLoop();
-      } else {
-        stopMusicLoop();
-      }
-    });
+    const inputName = document.getElementById("driver-name");
+    const btnStart = document.getElementById("btn-start");
+    const btnCopy = document.getElementById("btn-copy");
+    const btnRestart = document.getElementById("btn-restart");
 
-    toggleSnowBtn.addEventListener("click", () => {
-      snowOn = !snowOn;
-      toggleSnowBtn.classList.toggle("active", snowOn);
-      canvas.style.display = snowOn ? "block" : "none";
-    });
+    const lapCounter = document.getElementById("lap-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const questionContainer = document.getElementById("question-container");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
 
-    function showScreen(screen) {
-      [screenStart, screenQuiz, screenResult].forEach(s => s.classList.remove("active"));
-      screen.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toast-text");
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
     }
 
     function startQuiz() {
-      playStartSound();
-      if (!musicOn) {
-        musicOn = true;
-        toggleMusicBtn.textContent = "🔊 Musik";
-        toggleMusicBtn.classList.add("active");
-        startMusicLoop();
-      }
-      currentIndex = 0;
-      scores = { tryhard: 0, chaos: 0, gentleman: 0, chill: 0 };
-      selectedNotes = [];
-      copyFeedback.textContent = "";
+      initAudio();
+      playStartLightsSFX();
+      if (isAudioEnabled) startMusic();
+
+      driverName = inputName.value.trim();
+      currentQuestion = 0;
+      scores = { santa: 0, gluehwein: 0, kellerkind: 0, ausrede: 0 };
+      chosenAnswers = [];
+
+      screenStart.classList.add("hidden");
+      screenResult.classList.add("hidden");
+      screenQuiz.classList.remove("hidden");
+
       renderQuestion();
-      showScreen(screenQuiz);
     }
 
     function renderQuestion() {
-      const q = QUESTIONS[currentIndex];
-      qCounter.textContent = `Frage ${currentIndex + 1} von ${QUESTIONS.length}`;
-      progressFill.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
-      qText.textContent = q.text;
+      const q = QUESTIONS[currentQuestion];
+      const total = QUESTIONS.length;
+
+      lapCounter.textContent = `Frage ${currentQuestion + 1} von ${total}`;
+      progressBar.style.width = `${((currentQuestion + 1) / total) * 100}%`;
+
+      questionContainer.classList.remove("fade-in-up");
+      void questionContainer.offsetWidth;
+      questionContainer.classList.add("fade-in-up");
+
+      questionText.textContent = q.text;
       optionsContainer.innerHTML = "";
 
-      q.options.forEach(opt => {
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "option-btn";
-        btn.innerHTML = `<span class="option-key">${opt.key}</span><span>${opt.label}</span>`;
-        btn.addEventListener("click", () => {
-          playClickSound();
-          scores[opt.type]++;
-          selectedNotes.push(opt.note);
-          currentIndex++;
-          if (currentIndex < QUESTIONS.length) {
-            renderQuestion();
-          } else {
-            showResult();
-          }
-        });
+        btn.className = "option-card w-full text-left p-3.5 sm:p-4 rounded-xl bg-wsDark/85 border border-white/10 flex items-center gap-3.5 cursor-pointer group";
+        btn.innerHTML = `
+          <span class="flex-shrink-0 w-9 h-9 rounded-lg bg-wsBlue/30 border border-wsBlueLight/50 text-wsYellow font-racing font-bold flex items-center justify-center group-hover:bg-wsYellow group-hover:text-wsDark transition">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base text-slate-200 group-hover:text-white leading-snug">
+            ${opt.text}
+          </span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(opt.type));
         optionsContainer.appendChild(btn);
       });
     }
 
-    function showResult() {
-      progressFill.style.width = "100%";
-      playFinishFanfare();
+    function handleAnswer(type) {
+      playAnswerSFX();
+      scores[type]++;
+      chosenAnswers[currentQuestion] = type;
+      currentQuestion++;
 
-      let topType = "gentleman";
-      let maxScore = -1;
-      for (const [k, v] of Object.entries(scores)) {
-        if (v > maxScore) {
-          maxScore = v;
-          topType = k;
-        }
+      if (currentQuestion < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showTelemetryLoading();
       }
-
-      currentResult = RESULTS[topType];
-      document.getElementById("res-emoji").textContent = currentResult.emoji;
-      document.getElementById("res-title").textContent = currentResult.title;
-      document.getElementById("res-desc").textContent = currentResult.desc;
-
-      // Individuelle Note aus 3 der gegebenen Antworten flüssig kombinieren
-      const picked = [selectedNotes[0], selectedNotes[2], selectedNotes[selectedNotes.length - 1]];
-      document.getElementById("res-personal-note").textContent = picked.join(" ");
-
-      showScreen(screenResult);
     }
 
-    document.getElementById("btn-start").addEventListener("click", startQuiz);
-    document.getElementById("btn-restart").addEventListener("click", startQuiz);
+    function showTelemetryLoading() {
+      screenQuiz.classList.add("hidden");
+      screenLoading.classList.remove("hidden");
 
-    document.getElementById("btn-copy").addEventListener("click", () => {
-      if (!currentResult) return;
-      const text =
-        `${currentResult.emoji} Mein WS Racing Weihnachtstyp: **${currentResult.title}**\n` +
-        `${currentResult.desc}\n` +
-        `#WeAreWSRacing 🎄🏁`;
+      setTimeout(() => {
+        showResult();
+      }, 1150);
+    }
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          copyFeedback.textContent = "In die Zwischenablage kopiert – ab in den Discord! 🎉";
-        }).catch(() => fallbackCopy(text));
+    function showResult() {
+      screenLoading.classList.add("hidden");
+      screenResult.classList.remove("hidden");
+      playVictorySFX();
+
+      let maxScore = -1;
+      let winner = "santa";
+      for (const key in scores) {
+        if (scores[key] > maxScore) {
+          maxScore = scores[key];
+          winner = key;
+        }
+      }
+      finalResultKey = winner;
+      const res = RESULTS[winner];
+
+      document.getElementById("result-badge").textContent = res.badge;
+      document.getElementById("result-title").textContent = res.title;
+      document.getElementById("result-desc").textContent = res.desc;
+      document.getElementById("stat-incidents").textContent = res.incidents;
+      document.getElementById("stat-xmas").textContent = res.xmas;
+      document.getElementById("stat-excuse").textContent = res.excuse;
+
+      const salutation = document.getElementById("greeting-salutation");
+      salutation.textContent = driverName ? `Hey ${driverName},` : "Hey Racer,";
+
+      const personalNoteEl = document.getElementById("personal-note-text");
+      personalNoteEl.textContent = buildPersonalNote();
+    }
+
+    function copyDiscordResult() {
+      const res = RESULTS[finalResultKey];
+      const nameTag = driverName ? `**${driverName}**` : "Ich";
+      const summary = buildShortSummary();
+      const discordText =
+        `🎄 **WS Racing eSPORTS e.V. – Weihnachts-Ausreden-Generator**\n` +
+        `${nameTag} ist: **${res.badge} ${res.title}**!\n` +
+        `📊 Incidents: \`${res.incidents}\` | Xmas-Vibe: \`${res.xmas}\` | Ausrede: \`${res.excuse}\`\n` +
+        `📝 Persönliche Note: _${summary}_\n\n` +
+        `Frohe Weihnachten an alle! #WeAreWSRacing`;
+
+      const textarea = document.createElement("textarea");
+      textarea.value = discordText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        playAnswerSFX();
+        showToast("Ergebnis für Discord kopiert!");
+      } catch (err) {
+        showToast("Kopieren fehlgeschlagen.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Event Listener
+    btnStart.addEventListener("click", startQuiz);
+    btnRestart.addEventListener("click", () => {
+      playStartLightsSFX();
+      screenResult.classList.add("hidden");
+      screenStart.classList.remove("hidden");
+    });
+    btnCopy.addEventListener("click", copyDiscordResult);
+
+    // =====================================================
+    // 3. SANFTER SCHNEEFALL (Canvas + Toggle)
+    // =====================================================
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    const snowToggle = document.getElementById("snow-toggle");
+    const snowLabel = document.getElementById("snow-label");
+    const snowIcon = document.getElementById("snow-icon");
+
+    let snowEnabled = true;
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnowflakes() {
+      snowflakes = [];
+      const count = Math.min(55, Math.floor(window.innerWidth / 22));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.4 + 0.8,
+          d: Math.random() * 0.6 + 0.25,
+          drift: Math.random() * 0.6 - 0.3
+        });
+      }
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowEnabled) {
+        snowCtx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        snowCtx.beginPath();
+        for (const f of snowflakes) {
+          snowCtx.moveTo(f.x, f.y);
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+        }
+        snowCtx.fill();
+
+        for (const f of snowflakes) {
+          f.y += f.d;
+          f.x += f.drift;
+          if (f.y > snowCanvas.height + 5) {
+            f.y = -5;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = snowCanvas.width + 5;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    snowToggle.addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      if (snowEnabled) {
+        snowLabel.textContent = "Schnee: An";
+        snowIcon.textContent = "❄️";
       } else {
-        fallbackCopy(text);
+        snowLabel.textContent = "Schnee: Aus";
+        snowIcon.textContent = "🚫";
       }
     });
 
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      copyFeedback.textContent = "In die Zwischenablage kopiert – ab in den Discord! 🎉";
-    }
+    window.addEventListener("resize", () => {
+      resizeSnow();
+      initSnowflakes();
+    });
 
-    // Snowfall Canvas
-    const canvas = document.getElementById("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    let flakes = [];
-
-    function resizeSnow() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const count = Math.min(80, Math.floor(window.innerWidth / 12));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2.4 + 0.8,
-        speed: Math.random() * 0.9 + 0.35,
-        drift: Math.random() * 0.6 - 0.3,
-        alpha: Math.random() * 0.55 + 0.25
-      }));
-    }
-
-    function animateSnow() {
-      if (snowOn) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const f of flakes) {
-          f.y += f.speed;
-          f.x += f.drift;
-          if (f.y > canvas.height) {
-            f.y = -4;
-            f.x = Math.random() * canvas.width;
-          }
-          if (f.x > canvas.width) f.x = 0;
-          if (f.x < 0) f.x = canvas.width;
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(animateSnow);
-    }
-
-    window.addEventListener("resize", resizeSnow);
-    resizeSnow();
-    animateSnow();
+    window.addEventListener("load", () => {
+      resizeSnow();
+      initSnowflakes();
+      drawSnow();
+    });
   </script>
 </body>
 </html>
