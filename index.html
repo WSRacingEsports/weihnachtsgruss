@@ -498,4 +498,59 @@
         </div>
 
         <div class="sound-hint">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#9b72
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#9b72f5" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+          <span>Tipp: Sound startet automatisch beim Klicken auf „Spiel starten“</span>
+        </div>
+      </section>
+
+      <section id="screen-quiz" class="screen left-align">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="q-counter">Frage 1 von 6</span>
+            <span>#WeAreWSRacing</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <h2 id="q-text" class="question-text"></h2>
+        <div id="options-container" class="options"></div>
+      </section>
+
+      <section id="screen-result" class="screen left-align">
+        <div class="result-hero">
+          <span class="result-badge">Steward-Bewertung</span>
+          <h2 id="res-title" class="result-title"></h2>
+          <p id="res-desc" class="result-desc"></p>
+        </div>
+
+        <div class="greeting-card">
+          <p id="res-salutation" class="greeting-salutation">Frohe Weihnachten!</p>
+          <p id="res-personal-note"></p>
+          <p>
+            Danke für deinen Einsatz, deine Leidenschaft und jede gemeinsame Runde in dieser Saison.
+            Erhole dich gut über die Feiertage, genieße die Zeit abseits der Strecke und rutsch gut ins neue Jahr –
+            wir sehen uns frisch und vollgas wieder auf dem Asphalt!
+          </p>
+          <p class="greeting-sign">Deine Teamleitung</p>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-copy" class="btn-primary" type="button">Ergebnis für Discord kopieren</button>
+          <button id="btn-restart" class="btn-secondary" type="button">Nochmal fahren</button>
+        </div>
+        <div id="copy-feedback" class="copy-feedback"></div>
+      </section>
+    </main>
+
+    <footer class="footer-tag">WS Racing eSPORTS e.V. • <span>#WeAreWSRacing</span></footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        text: "Es ist Heiligabend, du liegst in der letzten Runde auf P1 – da ruft Oma an und fragt, ob du endlich den Kartoffelsalat holst. Was tust du?",
+        options: [
+          { key: "A", label: "„Oma, ich bin im Stint meines Lebens – der Salat muss warten!“", type: "tryhard", note: "Dass selbst Omas Kartoffelsalat gegen P1 keine Chance hat, beweist deinen unerbittlichen Siegeswillen." },
+          { key: "B", label: "Mit einer Hand fahren, mit der anderen das Telefon klemmen und per Sprachsteuerung antworten.", type: "chaos", note: "Dein Multitasking-Manöver mit Telefon am Ohr verdient mindestens eine Sonderwertung der Rennleitung." },
+          { key: "C", label: "Auto sauber in der Box abstellen, entschuldigen und den Salat persönlich retten.", type: "gentleman",
