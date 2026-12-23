@@ -6,43 +6,42 @@
   <title>Kellerkind oder Renngott? – WS Racing eSPORTS e.V.</title>
   <style>
     :root {
-      --bg-card: #12151c;
-      --ws-blue: #2b6cd6;
+      --bg-dark: #0e1014;
+      --bg-card: #161a22;
+      --ws-blue: #1a4ea0;
+      --ws-blue-light: #2b6cd6;
       --ws-gold: #e8c32a;
       --ws-green: #72bf44;
-      --ws-red: #e03e3e;
       --text-main: #f4f6fa;
       --text-muted: #9aa5b8;
-      --border: #252c3a;
+      --border: #2a3140;
       --radius: 18px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
 
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(26, 78, 160, 0.28), transparent 42%),
-        radial-gradient(circle at 88% 88%, rgba(232, 195, 42, 0.16), transparent 45%),
-        repeating-linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
-          transparent 2px,
-          transparent 10px
-        ),
-        linear-gradient(160deg, #0b0d12 0%, #11151d 100%);
+        radial-gradient(circle at 15% 15%, rgba(26, 78, 160, 0.26), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(232, 195, 42, 0.14), transparent 45%),
+        linear-gradient(160deg, #0b0d11 0%, #12161e 100%);
       color: var(--text-main);
       overflow-x: hidden;
     }
 
     #snow-canvas {
       position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
     }
@@ -50,118 +49,856 @@
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 780px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 20px 16px 36px;
-      min-height: 100vh;
+      padding: 16px 16px 36px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(22, 26, 34, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      height: 32px;
+      width: auto;
+      max-width: 150px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .brand-fallback {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-main {
+      font-weight: 900;
+      font-size: 1.02rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ws-gold);
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #1f2530;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.active {
+      border-color: var(--ws-green);
+      color: #d9f5c8;
     }
 
     .card {
-      position: relative;
-      background: rgba(18, 21, 28, 0.96);
+      background: rgba(22, 26, 34, 0.95);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 36px 24px 32px;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
+      padding: 24px 20px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
     }
 
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 4px;
-      background: linear-gradient(
-        90deg,
-        var(--ws-blue) 0%, var(--ws-blue) 34%,
-        var(--ws-gold) 34%, var(--ws-gold) 72%,
-        var(--ws-green) 72%, var(--ws-green) 100%
-      );
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
     }
 
-    .screen { display: none; }
     .screen.active {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 18px;
-    }
-    .screen.left.active {
-      align-items: stretch;
-      text-align: left;
+      gap: 16px;
     }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #141c2c;
-      border: 1px solid rgba(43, 108, 214, 0.45);
-      border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #e6eefc;
-    }
-    .pill .dot { color: var(--ws-gold); }
-    .pill .tag { color: #5b9dff; font-weight: 800; }
-
-    h1 {
-      margin: 2px 0 0;
-      font-size: clamp(2rem, 6.2vw, 3.15rem);
-      line-height: 1.08;
-      font-weight: 900;
-      font-style: italic;
-      color: #fff;
-    }
-    h1 span { color: var(--ws-gold); }
-
-    .subtitle {
-      margin: -6px 0 2px;
-      font-size: clamp(1.06rem, 3.1vw, 1.38rem);
-      font-weight: 700;
-      color: #9cb2d4;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .briefing-box {
-      width: 100%;
-      max-width: 620px;
-      background: #0d1016;
-      border: 1px solid #222936;
+    .hero-banner {
+      position: relative;
       border-radius: 14px;
-      padding: 20px 22px;
-      font-size: 1rem;
-      line-height: 1.62;
-      color: #cfd8e6;
+      overflow: hidden;
+      border: 1px solid rgba(232, 195, 42, 0.35);
+      background: #eef1f5;
+      aspect-ratio: 16 / 9;
     }
-    .briefing-box strong { color: #fff; }
-    .briefing-box .gold { color: var(--ws-gold); font-weight: 700; }
 
-    .driver-field {
+    .hero-banner img {
       width: 100%;
-      max-width: 500px;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-placeholder {
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      text-align: left;
+      justify-content: flex-end;
+      padding: 14px 16px;
+      background:
+        linear-gradient(180deg, rgba(11, 13, 17, 0.15) 0%, rgba(11, 13, 17, 0.86) 100%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(232, 195, 42, 0.08) 0px,
+          rgba(232, 195, 42, 0.08) 10px,
+          transparent 10px,
+          transparent 22px
+        );
     }
-    .driver-field label {
-      font-size: 0.78rem;
+
+    .hero-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ws-gold);
+    }
+
+    .hero-caption {
+      font-size: 0.88rem;
+      color: #dce4f0;
+      margin-top: 2px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: linear-gradient(90deg, var(--ws-blue), #163b7a);
+      border: 1px solid rgba(232, 195, 42, 0.45);
+      color: var(--ws-gold);
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #9aa5b8;
+      padding: 5px 11px;
+      border-radius: 999px;
     }
-    .driver-field label span { color: #6b7688; }
-    .driver-field input {
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 5vw, 2.15rem);
+      line-height: 1.15;
+      font-weight: 900;
+    }
+
+    h1 span {
+      color: var(--ws-gold);
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .name-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name-row label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .name-row input {
       width: 100%;
-      background: #0d1016;
-      border: 1px solid #272f3e;
+      background: #10141c;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 15px 18px;
+      padding: 12px 14px;
       color: var(--text-main);
-      font
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .name-row input:focus {
+      border-color: var(--ws-gold);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--ws-gold), #d1ab16);
+      color: #0e1014;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: #1f2530;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #0d1016;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ws-blue-light), var(--ws-gold), var(--ws-green));
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      margin: 2px 0 4px;
+      font-size: clamp(1.16rem, 4vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: #1c212c;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      background: #232a38;
+      border-color: var(--ws-gold);
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(26, 78, 160, 0.35);
+      border: 1px solid rgba(43, 108, 214, 0.6);
+      color: var(--ws-gold);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .result-hero {
+      background: linear-gradient(145deg, rgba(26, 78, 160, 0.35), rgba(16, 20, 28, 0.92));
+      border: 1.5px solid rgba(232, 195, 42, 0.45);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .result-badge {
+      display: inline-block;
+      background: rgba(232, 195, 42, 0.16);
+      border: 1px solid rgba(232, 195, 42, 0.45);
+      color: var(--ws-gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      margin: 4px 0 8px;
+      font-size: clamp(1.32rem, 4.5vw, 1.75rem);
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .result-desc {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #d6deeb;
+    }
+
+    .greeting-card {
+      background: linear-gradient(160deg, #131822 0%, #1a2130 100%);
+      border: 1px solid rgba(232, 195, 42, 0.35);
+      border-left: 4px solid var(--ws-gold);
+      border-radius: 14px;
+      padding: 18px;
+      line-height: 1.62;
+      font-size: 0.96rem;
+      color: #edf1f7;
+    }
+
+    .greeting-card p {
+      margin: 0 0 12px;
+    }
+
+    .greeting-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .greeting-salutation {
+      font-weight: 800;
+      color: var(--ws-gold);
+      font-size: 1.02rem;
+    }
+
+    .greeting-sign {
+      font-weight: 800;
+      color: #fff;
+      margin-top: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ws-green);
+      min-height: 1.2em;
+    }
+
+    .footer-tag {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 520px) {
+      .card { padding: 28px; }
+      .action-row { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img
+          id="team-logo"
+          class="brand-logo"
+          src="assets/logo.png"
+          alt="WS Racing eSPORTS e.V. Logo"
+          style="display:none;"
+          onload="if (this.naturalWidth > 0) { this.style.display='block'; document.getElementById('brand-fallback').style.display='none'; }"
+          onerror="this.style.display='none';"
+        />
+        <div id="brand-fallback" class="brand-fallback">
+          <span class="brand-main">WS Racing</span>
+          <span class="brand-sub">eSPORTS e.V.</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="toggle-music" class="icon-btn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          <span id="music-label">Musik</span>
+        </button>
+        <button id="toggle-snow" class="icon-btn active" type="button" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v4.59l3.24-3.24 1.41 1.41L14.41 8H19v2h-4.59l3.24 3.24-1.41 1.41L13 11.41V16h-2v-4.59l-3.24 3.24-1.41-1.41L9.59 10H5V8h4.59L6.35 4.76l1.41-1.41L11 6.59V2zm-2 16h6v4H9v-4z"/></svg>
+          <span>Schnee</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="card">
+      <section id="screen-start" class="screen active">
+        <div class="hero-banner">
+          <img
+            id="hero-car"
+            src="assets/car-front.jpg"
+            alt="WS Racing Livery"
+            style="display:none;"
+            onload="if (this.naturalWidth > 0) { this.style.display='block'; document.getElementById('hero-placeholder').style.display='none'; }"
+            onerror="this.style.display='none';"
+          />
+          <div id="hero-placeholder" class="hero-placeholder">
+            <span class="hero-tag">WS Racing eSPORTS e.V.</span>
+            <span class="hero-caption">Weihnachts-Ausreden-Generator</span>
+          </div>
+        </div>
+
+        <span class="badge">Weihnachts-Special</span>
+        <h1>Kellerkind oder <span>Renngott</span>?<br />Der große Weihnachts-Ausreden-Generator</h1>
+        <p class="lead">
+          6 völlig ernste Rennsituationen rund um Heiligabend, Familie, Glühwein und deine Ideallinie.
+          Finde heraus, welcher SimRacing-Weihnachtstyp du bist – am Ende wartet dein persönlicher Weihnachtsgruß.
+        </p>
+
+        <div class="name-row">
+          <label for="driver-name">Dein Fahrername / Discord-Tag (optional)</label>
+          <input id="driver-name" type="text" maxlength="40" placeholder="z. B. Speed_Santa" />
+        </div>
+
+        <button id="btn-start" class="btn-primary" type="button">Startampel aktivieren</button>
+      </section>
+
+      <section id="screen-quiz" class="screen">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="q-counter">Frage 1 von 6</span>
+            <span>#WeAreWSRacing</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <h2 id="q-text" class="question-text"></h2>
+        <div id="options-container" class="options"></div>
+      </section>
+
+      <section id="screen-result" class="screen">
+        <div class="result-hero">
+          <span class="result-badge">Dein SimRacing-Weihnachtstyp</span>
+          <h2 id="res-title" class="result-title"></h2>
+          <p id="res-desc" class="result-desc"></p>
+        </div>
+
+        <div class="greeting-card">
+          <p id="res-salutation" class="greeting-salutation">Frohe Weihnachten!</p>
+          <p id="res-personal-note"></p>
+          <p>
+            Danke für deinen Einsatz, deine Leidenschaft und jede gemeinsame Runde in dieser Saison.
+            Erhole dich gut über die Feiertage, genieße die Zeit abseits der Strecke und rutsch gut ins neue Jahr –
+            wir sehen uns frisch und vollgas wieder auf dem Asphalt!
+          </p>
+          <p class="greeting-sign">Deine Teamleitung</p>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-copy" class="btn-primary" type="button">Ergebnis für Discord kopieren</button>
+          <button id="btn-restart" class="btn-secondary" type="button">Nochmal fahren</button>
+        </div>
+        <div id="copy-feedback" class="copy-feedback"></div>
+      </section>
+    </main>
+
+    <footer class="footer-tag">#WeAreWSRacing · WS Racing eSPORTS e.V.</footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        text: "Es ist Heiligabend, du liegst in der letzten Runde auf P1 – da ruft Oma an und fragt, ob du endlich den Kartoffelsalat holst. Was tust du?",
+        options: [
+          { key: "A", label: "„Oma, ich bin im Stint meines Lebens – der Salat muss warten!“", type: "tryhard", note: "Dass selbst Omas Kartoffelsalat gegen P1 keine Chance hat, beweist deinen unerbittlichen Siegeswillen." },
+          { key: "B", label: "Mit einer Hand fahren, mit der anderen das Telefon klemmen und per Sprachsteuerung antworten.", type: "chaos", note: "Dein Multitasking-Manöver mit Telefon am Ohr verdient mindestens eine Sonderwertung der Rennleitung." },
+          { key: "C", label: "Auto sauber in der Box abstellen, entschuldigen und den Salat persönlich retten.", type: "gentleman", note: "Den Wagen für den Kartoffelsalat abzustellen zeigt echte Familien-Fairness und Nerven wie Drahtseile." },
+          { key: "D", label: "Den Chat aufgeben, weil eh gleich Netcode kommt – und lieber schon den Glühwein aufmachen.", type: "chill", note: "Netcode-Panik einfach mit Glühwein zu beantworten ist die wohl entspannteste Rennstrategie der Saison." }
+        ]
+      },
+      {
+        text: "Der Weihnachtsbaum wurde so aufgestellt, dass ein Zweig direkt in deinen rechten Monitor ragt. Deine Lösung?",
+        options: [
+          { key: "A", label: "FOV neu berechnen, Zweig hochbinden und behaupten, es sei eine neue A-Säule.", type: "tryhard", note: "Aus einem Tannenzweig einfach eine aerodynamische A-Säule zu berechnen, schafft wirklich nur ein echtes SimRacing-Hirn." },
+          { key: "B", label: "Ignorieren und so tun, als wäre der Baum ein dynamischer Wetter-Effekt.", type: "chaos", note: "Tannennadeln als dynamisches Wetter-Feature zu akzeptieren – dafür gibt es Applaus für die Kreativität." },
+          { key: "C", label: "Einigen wir uns auf Frieden: Ich schiebe das Rig drei Zentimeter nach links.", type: "gentleman", note: "Drei Zentimeter Rig-Verschiebung für den Weihnachtsfrieden – ein echtes Musterbeispiel an Diplomatie." },
+          { key: "D", label: "Lichterkette anmachen und das Ganze als ultimatives Night-Race-Feeling verkaufen.", type: "chill", note: "Die Lichterkette als Night-Race-Atmosphäre zu nutzen, bringt definitiv den besten Vibe ins Cockpit." }
+        ]
+      },
+      {
+        text: "Du kommst mit leichtem Glühwein-Vorteil in den Voice-Channel. Welche Ausrede nutzt du für deinen ersten Dreher in Kurve 1?",
+        options: [
+          { key: "A", label: "„Kalte Reifen! Und die Strecke hat heute 2 Grad weniger Grip als gestern!“", type: "tryhard", note: "Selbst mit Glühwein im Blut noch die Streckentemperatur um 2 Grad verantwortlich zu machen, ist großes Kino." },
+          { key: "B", label: "„Das war kein Dreher, ich wollte nur testen, ob die Mauer noch fest steht.“", type: "chaos", note: "Danke auch für deinen unermüdlichen Einsatz als Sicherheitsinspektor der Streckenbegrenzungen." },
+          { key: "C", label: "„Sorry Jungs, mein Fehler – nächster Stint gehört euch, ich nehm erst mal Wasser.“", type: "gentleman", note: "Fehler offen zuzugeben und taktisch auf Wasser umzusteigen – so sehen echte Teamplayer aus." },
+          { key: "D", label: "„Wer bremst, verliert – und mein Lenkrad hat eh Weihnachtsurlaub.“", type: "chill", note: "Deinem Lenkrad offiziell Weihnachtsurlaub zu gönnen, zeugt von gesundem Pragmatismus." }
+        ]
+      },
+      {
+        text: "Dein Wichtelgeschenk aus dem Team ist angekommen. Was wäre dein absoluter Traum?",
+        options: [
+          { key: "A", label: "Ein magisches Setup, das ohne Übung sofort 2 Sekunden pro Runde bringt.", type: "tryhard", note: "Dein Wunsch nach dem magischen 2-Sekunden-Setup ohne Training steht ganz oben auf der Liste – mal schauen, was der Weihnachtsmann sagt." },
+          { key: "B", label: "Ein unkaputtbarer Frontflügel inklusive lebenslanger Divebomb-Immunität.", type: "chaos", note: "Ein unkaputtbarer Frontflügel würde deinen Mechanikern im neuen Jahr jedenfalls einige Überstunden ersparen." },
+          { key: "C", label: "Ein entspannter Teamabend ohne Crashes, ohne Proteste und mit guten Gesprächen.", type: "gentleman", note: "Dass du dir einen entspannten Teamabend wünschst, zeigt, warum es im Channel mit dir einfach Spaß macht." },
+          { key: "D", label: "Ein großer Vorrat an Snacks und ein Knopf, der alle blauen Flaggen ausschaltet.", type: "chill", note: "Snacks und ein Blaufahnen-Ausschaltknopf – ehrlich gesagt eine Kombination, die schwer zu toppen ist." }
+        ]
+      },
+      {
+        text: "Letzte Runde, direkt vor dir prügeln sich zwei Autos um den Sieg. Wie gehst du vorbei?",
+        options: [
+          { key: "A", label: "Messerscharfer Exit, perfekter Windschatten und sauber auf der Linie vorbei.", type: "tryhard", note: "Dein Instinkt für den perfekten Windschatten sorgt dafür, dass man dich auch 2027 auf dem Zettel haben muss." },
+          { key: "B", label: "Vollgas durch die Mitte – Augen zu und hoffen, dass der Schutzengel mitfährt.", type: "chaos", note: "Vollgas durch die Mitte mit Gottvertrauen – für deinen Schutzengel legen wir im neuen Jahr eine extra Schicht ein." },
+          { key: "C", label: "Etwas früher lupfen, dem Chaos zusehen und sicher beide Punkte einsammeln.", type: "gentleman", note: "Mit Übersicht und Geduld ins Ziel zu fahren, ist im Langstrecken-Racing einfach Gold wert." },
+          { key: "D", label: "Laut lachen, im Replay sichern und erst mal einen Screenshot für Discord machen.", type: "chill", note: "Und dass du direkt an das Replay für den Discord denkst, macht dich endgültig zur Unterhaltungsabteilung." }
+        ]
+      },
+      {
+        text: "Was ist dein ehrlicher Vorsatz für die nächste SimRacing-Saison?",
+        options: [
+          { key: "A", label: "Noch konstanter fahren, noch mehr trainieren und endlich die letzte Zehntel knacken.", type: "tryhard", note: "Mit diesem Ehrgeiz fällt die letzte Zehntel in der kommenden Saison garantiert." },
+          { key: "B", label: "Weniger Incident-Points sammeln (oder zumindest spektakulärer abfliegen).", type: "chaos", note: "Und bei deinem Vorsatz zu den Incident-Points drücken wir dir einfach ganz fest die Daumen!" },
+          { key: "C", label: "Genauso viel Teamgeist behalten und noch mehr coole Rennen gemeinsam bestreiten.", type: "gentleman", note: "Dein Teamgeist ist genau das, was unsere Gemeinschaft ausmacht." },
+          { key: "D", label: "Weniger über Rundenzeiten nachdenken und einfach jede Session genießen.", type: "chill", note: "Denn am Ende zählt genau das: den Spaß am Fahren nicht zu verlieren." }
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      tryhard: { title: "Der Telemetrie-Weihnachtsmann", desc: "Selbst zwischen Gänsebraten und Bescherung optimierst du noch den Bremspunkt. Dein Ehrgeiz hält das Team auf Trab!" },
+      chaos: { title: "Der Glühwein-Vollgas-Pilot", desc: "Bremspunkte sind für dich eher grobe Empfehlungen. Wo du fährst, gibt es Action, Lacher und legendäre Replays!" },
+      gentleman: { title: "Der Fairness-Profi unter dem Baum", desc: "Ruhe, Übersicht und echter Teamgeist – auf dich kann man sich im Stint genauso verlassen wie im Discord." },
+      chill: { title: "Der Entspannte Nordschleifen-Genießer", desc: "Kein Stress, kein Netcode-Drama: Du fährst für die gute Laune, starke Fights und den besten Vibe im Team." }
+    };
+
+    let currentIndex = 0;
+    let scores = { tryhard: 0, chaos: 0, gentleman: 0, chill: 0 };
+    let selectedNotes = [];
+    let currentResult = null;
+    let driverName = "";
+    let musicOn = false;
+    let snowOn = true;
+    let audioCtx = null;
+    let musicTimer = null;
+    let jingleStep = 0;
+
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResult = document.getElementById("screen-result");
+    const driverInput = document.getElementById("driver-name");
+    const qCounter = document.getElementById("q-counter");
+    const qText = document.getElementById("q-text");
+    const progressFill = document.getElementById("progress-fill");
+    const optionsContainer = document.getElementById("options-container");
+    const toggleMusicBtn = document.getElementById("toggle-music");
+    const musicLabel = document.getElementById("music-label");
+    const toggleSnowBtn = document.getElementById("toggle-snow");
+    const copyFeedback = document.getElementById("copy-feedback");
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playStartSound() {
+      ensureAudio();
+      playTone(440, 0.14, "square", 0.04, 0);
+      playTone(440, 0.14, "square", 0.04, 0.18);
+      playTone(880, 0.28, "triangle", 0.07, 0.36);
+    }
+
+    function playClickSound() {
+      ensureAudio();
+      playTone(587.33, 0.09, "triangle", 0.06, 0);
+      playTone(880, 0.14, "sine", 0.05, 0.06);
+    }
+
+    function playFinishFanfare() {
+      ensureAudio();
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.24, "triangle", 0.065, i * 0.11));
+    }
+
+    const JINGLE_NOTES = [
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+      [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+      [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.15], [659.25, 0.15],
+      [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.45], [783.99, 0.5]
+    ];
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      ensureAudio();
+      const stepNext = () => {
+        if (!musicOn) return;
+        const [freq, dur] = JINGLE_NOTES[jingleStep];
+        playTone(freq, dur * 0.85, "sine", 0.035, 0);
+        jingleStep = (jingleStep + 1) % JINGLE_NOTES.length;
+        musicTimer = setTimeout(stepNext, dur * 820);
+      };
+      stepNext();
+    }
+
+    function stopMusicLoop() {
+      if (musicTimer) {
+        clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    toggleMusicBtn.addEventListener("click", () => {
+      musicOn = !musicOn;
+      musicLabel.textContent = musicOn ? "Musik an" : "Musik";
+      toggleMusicBtn.setAttribute("aria-pressed", String(musicOn));
+      toggleMusicBtn.classList.toggle("active", musicOn);
+      if (musicOn) startMusicLoop();
+      else stopMusicLoop();
+    });
+
+    toggleSnowBtn.addEventListener("click", () => {
+      snowOn = !snowOn;
+      toggleSnowBtn.setAttribute("aria-pressed", String(snowOn));
+      toggleSnowBtn.classList.toggle("active", snowOn);
+      canvas.style.display = snowOn ? "block" : "none";
+    });
+
+    function showScreen(screen) {
+      [screenStart, screenQuiz, screenResult].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startQuiz() {
+      driverName = driverInput.value.trim();
+      playStartSound();
+      if (!musicOn) {
+        musicOn = true;
+        musicLabel.textContent = "Musik an";
+        toggleMusicBtn.setAttribute("aria-pressed", "true");
+        toggleMusicBtn.classList.add("active");
+        startMusicLoop();
+      }
+      currentIndex = 0;
+      scores = { tryhard: 0, chaos: 0, gentleman: 0, chill: 0 };
+      selectedNotes = [];
+      copyFeedback.textContent = "";
+      renderQuestion();
+      showScreen(screenQuiz);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      qCounter.textContent = `Frage ${currentIndex + 1} von ${QUESTIONS.length}`;
+      progressFill.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+      qText.textContent = q.text;
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-key">${opt.key}</span><span>${opt.label}</span>`;
+        btn.addEventListener("click", () => {
+          playClickSound();
+          scores[opt.type]++;
+          selectedNotes.push(opt.note);
+          currentIndex++;
+          if (currentIndex < QUESTIONS.length) renderQuestion();
+          else showResult();
+        });
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      progressFill.style.width = "100%";
+      playFinishFanfare();
+
+      let topType = "gentleman";
+      let maxScore = -1;
+      for (const [k, v] of Object.entries(scores)) {
+        if (v > maxScore) {
+          maxScore = v;
+          topType = k;
+        }
+      }
+
+      currentResult = RESULTS[topType];
+      document.getElementById("res-title").textContent = currentResult.title;
+      document.getElementById("res-desc").textContent = currentResult.desc;
+      document.getElementById("res-salutation").textContent =
+        driverName ? `Frohe Weihnachten, ${driverName}!` : "Frohe Weihnachten!";
+
+      const picked = [selectedNotes[0], selectedNotes[2], selectedNotes[selectedNotes.length - 1]];
+      document.getElementById("res-personal-note").textContent = picked.join(" ");
+
+      showScreen(screenResult);
+    }
+
+    document.getElementById("btn-start").addEventListener("click", startQuiz);
+    document.getElementById("btn-restart").addEventListener("click", startQuiz);
+
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      if (!currentResult) return;
+      const who = driverName ? `${driverName} – ` : "";
+      const text =
+        `${who}Mein WS Racing Weihnachtstyp: **${currentResult.title}**\n` +
+        `${currentResult.desc}\n` +
+        `#WeAreWSRacing`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          copyFeedback.textContent = "In die Zwischenablage kopiert – ab in den Discord.";
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyFeedback.textContent = "In die Zwischenablage kopiert – ab in den Discord.";
+    }
+
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(80, Math.floor(window.innerWidth / 12));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.4 + 0.8,
+        speed: Math.random() * 0.9 + 0.35,
+        drift: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function animateSnow() {
+      if (snowOn) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const f of flakes) {
+          f.y += f.speed;
+          f.x += f.drift;
+          if (f.y > canvas.height) f.y = -4;
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    animateSnow();
+  </script>
+</body>
+</html>
